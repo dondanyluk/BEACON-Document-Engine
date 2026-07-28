@@ -1,17 +1,28 @@
 # BEACON Document Engine
 
-Code-based document generation platform for Antelope Valley College Information Technology Services.
+Code-based document generation platform for Antelope Valley College
+Information Technology Services.
 
 ## Current milestone
 
-**Sprint 1 — Story 3: Layout Engine**
+**Sprint 1 - Story 4: Word Renderer v1**
 
-BEACON can now describe document content and position it using a validated, renderer-independent 12-column grid.
+## Install dependencies
 
-## Validate the project
+```powershell
+py -m pip install -r requirements.txt
+```
+
+## Build the proof of concept
 
 ```powershell
 py build.py
+```
+
+Generated file:
+
+```text
+output/BEACON_Email_Delegation_POC_v0.1.docx
 ```
 
 ## Run all tests
@@ -19,10 +30,3 @@ py build.py
 ```powershell
 py -m unittest discover -s tests -v
 ```
-
-## Current architecture
-
-1. Theme Engine
-2. Document Model
-3. Layout Engine
-4. Next: Word Renderer

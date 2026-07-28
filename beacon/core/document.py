@@ -93,7 +93,7 @@ class MultilineField(Field):
     field_type: FieldType = field(default=FieldType.MULTILINE, init=False)
 
     def __post_init__(self) -> None:
-        super().__post_init__()
+        Field.__post_init__(self)
         if self.rows < 2:
             raise ValueError("MultilineField rows must be at least 2")
 
@@ -106,7 +106,7 @@ class DropdownField(Field):
     field_type: FieldType = field(default=FieldType.DROPDOWN, init=False)
 
     def __post_init__(self) -> None:
-        super().__post_init__()
+        Field.__post_init__(self)
         if not self.options:
             raise ValueError("DropdownField requires at least one option")
         if any(not option.strip() for option in self.options):
@@ -127,7 +127,7 @@ class CheckboxField(Field):
     field_type: FieldType = field(default=FieldType.CHECKBOX, init=False)
 
     def __post_init__(self) -> None:
-        super().__post_init__()
+        Field.__post_init__(self)
         if not self.options:
             raise ValueError("CheckboxField requires at least one option")
         if any(not option.strip() for option in self.options):
@@ -149,7 +149,7 @@ class SignatureField(Field):
     field_type: FieldType = field(default=FieldType.SIGNATURE, init=False)
 
     def __post_init__(self) -> None:
-        super().__post_init__()
+        Field.__post_init__(self)
         if not self.signer_role.strip():
             raise ValueError("SignatureField signer_role cannot be blank")
 

@@ -29,11 +29,11 @@ from beacon.core.document import (
 
 AVC_BLUE = "003B71"
 AVC_LIGHT_BLUE = "EAF2F8"
-BEACON_MAROON = "7A1F3D"
+BEACON_MAROON = "A50034"
 DARK_TEXT = "24313D"
 MEDIUM_TEXT = "52616E"
 LIGHT_BORDER = "C9D3DC"
-PANEL_FILL = "F5F7F9"
+PANEL_FILL = "EEF3F8"
 WHITE = "FFFFFF"
 
 
@@ -49,6 +49,7 @@ class WordRendererOptions:
     margin_left_inches: float = 0.55
     font_name: str = "Aptos"
     body_font_size: float = 9.0
+    header_image_path: str | None = None
 
 
 class WordRenderer:
@@ -104,61 +105,58 @@ class WordRenderer:
         normal.paragraph_format.line_spacing = 1.0
 
     def _render_brand_header(self, word: WordDocumentType) -> None:
-        table = word.add_table(rows=1, cols=2)
+        """Render the approved Version 0.3 BEACON brand masthead."""
+
+        configured = (
+            Path(self.options.header_image_path)
+            if self.options.header_image_path
+            else Path(__file__).resolve().parents[1] / "assets" / "beacon_header.png"
+        )
+
+        if configured.exists():
+            p = word.add_paragraph()
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p.paragraph_format.space_after = Pt(4)
+            run = p.add_run()
+            run.add_picture(str(configured), width=Inches(7.35))
+            return
+
+        # Safe fallback for source-only installations that omit packaged assets.
+        table = word.add_table(rows=1, cols=3)
         table.alignment = WD_TABLE_ALIGNMENT.CENTER
         table.autofit = False
-        self._set_table_widths(table, [5.2, 2.1])
+        self._set_table_widths(table, [2.0, 3.35, 2.0])
         self._remove_table_borders(table)
-
-        left, right = table.rows[0].cells
-        left.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-        right.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-
-        p = left.paragraphs[0]
-        run = p.add_run("ANTELOPE VALLEY COLLEGE")
-        run.bold = True
-        run.font.size = Pt(10.5)
-        run.font.color.rgb = RGBColor.from_string(AVC_BLUE)
-
-        p = left.add_paragraph()
-        run = p.add_run("INFORMATION TECHNOLOGY SERVICES")
-        run.bold = True
-        run.font.size = Pt(7.5)
-        run.font.color.rgb = RGBColor.from_string(MEDIUM_TEXT)
-
-        p = right.paragraphs[0]
-        p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        run = p.add_run("PROJECT BEACON")
-        run.bold = True
-        run.font.size = Pt(10.5)
-        run.font.color.rgb = RGBColor.from_string(BEACON_MAROON)
-
-        p = right.add_paragraph()
-        p.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-        run = p.add_run("DOCUMENT ENGINE")
-        run.bold = True
-        run.font.size = Pt(7.5)
-        run.font.color.rgb = RGBColor.from_string(MEDIUM_TEXT)
-
-        self._set_cell_bottom_border(left, AVC_BLUE, 10)
-        self._set_cell_bottom_border(right, BEACON_MAROON, 10)
+        labels = (
+            ("ANTELOPE VALLEY\nCOLLEGE", AVC_BLUE),
+            ("INFORMATION TECHNOLOGY SERVICES", DARK_TEXT),
+            ("PROJECT BEACON", AVC_BLUE),
+        )
+        for cell, (label, color) in zip(table.rows[0].cells, labels):
+            p = cell.paragraphs[0]
+            p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            run = p.add_run(label)
+            run.bold = True
+            run.font.size = Pt(9)
+            run.font.color.rgb = RGBColor.from_string(color)
 
     def _render_title(self, word: WordDocumentType, document: Document) -> None:
         p = word.add_paragraph()
-        p.paragraph_format.space_before = Pt(9)
-        p.paragraph_format.space_after = Pt(1)
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before = Pt(2)
+        p.paragraph_format.space_after = Pt(0)
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         run = p.add_run(document.title)
         run.bold = True
-        run.font.size = Pt(16)
+        run.font.size = Pt(15.5)
         run.font.color.rgb = RGBColor.from_string(AVC_BLUE)
 
         p = word.add_paragraph()
-        p.paragraph_format.space_after = Pt(7)
-        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_after = Pt(6)
+        p.alignment = WD_ALIGN_PARAGRAPH.LEFT
         run = p.add_run(document.subtitle)
-        run.font.size = Pt(9)
-        run.font.color.rgb = RGBColor.from_string(MEDIUM_TEXT)
+        run.bold = True
+        run.font.size = Pt(8.8)
+        run.font.color.rgb = RGBColor.from_string(AVC_BLUE)
 
     def _render_metadata(self, word: WordDocumentType, document: Document) -> None:
         metadata = document.metadata
@@ -179,7 +177,7 @@ class WordRenderer:
         for index, (label, value) in enumerate(values):
             cell = table.cell(0, index)
             cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
-            self._set_cell_shading(cell, PANEL_FILL)
+            self._set_cell_shading(cell, WHITE)
             self._set_cell_margins(cell, top=55, start=70, bottom=55, end=70)
 
             p = cell.paragraphs[0]
@@ -268,7 +266,7 @@ class WordRenderer:
 
         number_cell, title_cell = table.rows[0].cells
         self._set_cell_shading(number_cell, BEACON_MAROON)
-        self._set_cell_shading(title_cell, AVC_BLUE)
+        self._set_cell_shading(title_cell, BEACON_MAROON)
         self._set_cell_margins(number_cell, top=55, start=35, bottom=55, end=35)
         self._set_cell_margins(title_cell, top=55, start=90, bottom=55, end=90)
 
@@ -291,10 +289,10 @@ class WordRenderer:
         label = document_field.label + (" *" if document_field.required else "")
         p = cell.paragraphs[0]
         p.paragraph_format.space_after = Pt(2)
-        run = p.add_run(label.upper())
+        run = p.add_run(label)
         run.bold = True
         run.font.size = Pt(6.5)
-        run.font.color.rgb = RGBColor.from_string(MEDIUM_TEXT)
+        run.font.color.rgb = RGBColor.from_string(DARK_TEXT)
 
         if isinstance(document_field, CheckboxField):
             value = "   ".join(f"☐ {option}" for option in document_field.options)
@@ -325,7 +323,7 @@ class WordRenderer:
         input_cell = row.cells[0]
         input_cell.vertical_alignment = WD_CELL_VERTICAL_ALIGNMENT.CENTER
         self._set_cell_border(input_cell, LIGHT_BORDER, 8)
-        self._set_cell_shading(input_cell, WHITE)
+        self._set_cell_shading(input_cell, PANEL_FILL)
         self._set_cell_margins(input_cell, top=55, start=80, bottom=55, end=80)
 
         p = input_cell.paragraphs[0]
@@ -395,13 +393,17 @@ class WordRenderer:
         footer = word.sections[0].footer
         p = footer.paragraphs[0]
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        self._set_paragraph_top_border(p, AVC_BLUE, 8)
         run = p.add_run(
+            "Project BEACON  |  Information Technology Services  |  "
+            "Antelope Valley College  |  "
             f"{document.metadata.document_id}  |  "
             f"Version {document.metadata.version}  |  "
-            "Antelope Valley College Information Technology Services"
+            f"{document.metadata.classification}  |  Page 1 of 1"
         )
-        run.font.size = Pt(6.2)
-        run.font.color.rgb = RGBColor.from_string(MEDIUM_TEXT)
+        run.bold = True
+        run.font.size = Pt(5.7)
+        run.font.color.rgb = RGBColor.from_string(AVC_BLUE)
 
     @staticmethod
     def _pack_fields(fields: tuple[Field, ...]) -> list[list[Field]]:
@@ -502,6 +504,20 @@ class WordRenderer:
         bottom.set(qn("w:sz"), str(size))
         bottom.set(qn("w:color"), color)
         borders.append(bottom)
+
+    @staticmethod
+    def _set_paragraph_top_border(paragraph, color: str, size: int) -> None:
+        properties = paragraph._p.get_or_add_pPr()
+        borders = properties.find(qn("w:pBdr"))
+        if borders is None:
+            borders = OxmlElement("w:pBdr")
+            properties.append(borders)
+        top = OxmlElement("w:top")
+        top.set(qn("w:val"), "single")
+        top.set(qn("w:sz"), str(size))
+        top.set(qn("w:color"), color)
+        top.set(qn("w:space"), "3")
+        borders.append(top)
 
     @staticmethod
     def _set_cell_margins(
